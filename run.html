@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Start a run</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-content:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center;font:17px/1.5 -apple-system,system-ui,sans-serif}
+h1{margin:0;font-size:32px;line-height:1.1}
+p{margin:0;max-width:32ch}
+.go{display:block;padding:30px 20px;border-radius:22px;background:#127a43;color:#fff;font-size:30px;font-weight:700;text-decoration:none}
+a{color:inherit}
+</style>
+</head>
+<body>
+<h1 id="title">Start a run</h1>
+<a class="go" id="go" href="strava://record/new/start">Start in Strava</a>
+<p id="note">Strava starts recording right away.</p>
+<p id="get"><a href="https://apps.apple.com/app/strava/id426826309">Get Strava</a></p>
+<script>
+// Opened as #<time> it starts a run, as #send-<time> it runs the Shortcut "Send run". It acts by itself only when that time is fresh,
+// and only once, so coming back to this tab never starts a second run.
+var m = location.hash.match(/^#(send-)?(\d{13})$/), send = !!(m && m[1]), key = m ? 'run' + m[0] : '', used = false;
+var go = document.getElementById('go'), say = function (t, n) { document.getElementById('title').textContent = t; document.getElementById('note').textContent = n; };
+var app = send ? 'Shortcuts' : 'Strava', url = send ? 'shortcuts://run-shortcut?name=Send%20run' : 'strava://record/new/start';
+if (send) { go.href = url; go.textContent = 'Send my run'; say('Send your run', 'This runs your Shortcut "Send run".'); document.getElementById('get').hidden = true; }
+document.addEventListener('visibilitychange', function () { if (document.hidden) say(app + ' has opened', 'You can close this page.'); });
+try { used = !!sessionStorage.getItem(key); } catch (e) {}
+if (m && Math.abs(Date.now() - m[2]) < 60000 && !used) {
+  try { sessionStorage.setItem(key, '1'); } catch (e) {}
+  say('Opening ' + app, 'Tap Open if your iPhone asks. If nothing happens, tap the button.');
+  addEventListener('load', function () { setTimeout(function () { location.href = url; }, 50); });
+}
+</script>
+</body>
+</html>
